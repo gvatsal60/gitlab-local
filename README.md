@@ -104,8 +104,9 @@ make runner-register
 ### Runner scripts (`src/runner/`)
 
 - `runner-init.sh` — Creates or reuses the instance runner through the GitLab REST API
-- `post-reconfigure.sh` — Seeds the bootstrap token into `/bootstrap` after reconfigure
+- `post-reconfigure.sh` — Ensures root user exists, then seeds the bootstrap token into `/bootstrap` after reconfigure
 - `seed_token.rb` — Creates a limited-scope PAT for runner bootstrap inside GitLab
+- `ensure_root_user.rb` — Creates the root administrator (or restores admin status) with a unique email
 
 ---
 
