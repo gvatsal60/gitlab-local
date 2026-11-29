@@ -45,7 +45,7 @@ auto-configured GitLab Runner locally. Manage it with the Makefile targets below
 ### Makefile targets
 
 | Target | Description |
-|--------|-------------|
+| -------- | ------------- |
 | `make up` | Start GitLab and runner services in the background |
 | `make down` | Stop and remove containers |
 | `make ps` | List running containers |
@@ -67,18 +67,18 @@ auto-configured GitLab Runner locally. Manage it with the Makefile targets below
 | `make stop` | Stop all services |
 | `make start` | Start all services |
 
-GitLab is available at http://gitlab.local:8929. Add this to `/etc/hosts` once:
+GitLab is available at <http://gitlab.local:8929>. Add this to `/etc/hosts` once:
 
 ```
 127.0.0.1 gitlab.local
 ```
 
-The container registry is available at http://gitlab.local:5050.
+The container registry is available at <http://gitlab.local:5050>.
 
 ### Environment variables
 
 | Variable | Default | Description |
-|----------|---------|-------------|
+| ---------- | --------- | ------------- |
 | `GITLAB_ROOT_PASSWORD` | `rootroot` | Root password for GitLab |
 | `GITLAB_EXTERNAL_URL` | `http://gitlab.local:8929` | External URL advertised for web/API |
 | `REGISTRY_EXTERNAL_URL` | `http://gitlab.local:5050` | External URL advertised for the registry |
