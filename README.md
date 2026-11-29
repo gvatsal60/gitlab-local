@@ -1,4 +1,4 @@
-# 🚀 Project Template
+# 🐙 GitLab Local
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://img.shields.io/github/license/gvatsal60/gitlab-local)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/gvatsal60/gitlab-local/master.svg)](https://results.pre-commit.ci/latest/github/gvatsal60/gitlab-local/HEAD)
