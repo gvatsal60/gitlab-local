@@ -28,10 +28,6 @@
 ##########################################################################################
 # Constants
 ##########################################################################################
-readonly SNIPPETS_DIR="snippets"
-readonly VSCODE_DIR=".vscode"
-readonly SNIPPET_FILES_PATTERN="*.code-snippets"
-
 readonly ALIAS_HOST="https://raw.githubusercontent.com"
 readonly ALIAS_SRC_URL="${ALIAS_HOST}/gvatsal60/Linux-Aliases/HEAD/install.sh"
 
@@ -53,25 +49,3 @@ curl_https() {
 # Install Linux aliases from external script using curl and execute immediately
 # Note: Make sure to review scripts fetched from external sources for security reasons
 curl_https "${ALIAS_SRC_URL}" | sh
-
-# As bind mounts not supported in GitHub Codespaces
-if [ -n "${CODESPACE_NAME}" ]; then
-    # Generate symlinks for snippet files
-    # Create the .vscode directory if it doesn't already exist.
-    mkdir -p "${VSCODE_DIR}"
-    # Unlink all symbolic links in the '.vscode' directory
-    find "${VSCODE_DIR}" -type l -name "${SNIPPET_FILES_PATTERN}" |
-        while read -r file; do
-            unlink "${file}"
-        done
-    # Check if the 'snippets' directory exists
-    if [ -d "${SNIPPETS_DIR}" ]; then
-        # Find all .code-snippet files in the 'snippets' directory and create symbolic links
-        find "${SNIPPETS_DIR}" -type f -name "${SNIPPET_FILES_PATTERN}" |
-            while read -r file; do
-                # Create a symbolic link in '.vscode' with the same base name
-                target="${VSCODE_DIR}/$(basename "${file}")"
-                ln -s "$(realpath "${file}")" "${target}"
-            done
-    fi
-fi
