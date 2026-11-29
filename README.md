@@ -40,10 +40,11 @@ Default credentials (unless you override `GITLAB_ROOT_PASSWORD`):
 - **Username:** `root`
 - **Password:** `Kx9#mP2vL8nQ4wR7`
 
-If login fails on an existing database, recreate the stack so the env var seeds a fresh root account:
+If login fails on an existing database, recreate the containers so the
+reconfigure hook creates the root account. Volumes are preserved:
 
 ```sh
-make clean
+make down
 make up
 ```
 
