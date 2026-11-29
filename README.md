@@ -33,26 +33,29 @@
 
 ## 🐳 Quick Start
 
-```sh
-export GITLAB_ROOT_PASSWORD=<your-password>
-make up
-```
-
-🎉 GitLab is available at <http://gitlab.local:8929>.
-🔑 Log in as `root` with the password you set.
-📦 Container registry is at <http://gitlab.local:5050>.
-
-Add this to `/etc/hosts` on your machine:
+**1️⃣ Map the hostname** (one time only). Add this line to `/etc/hosts`:
 
 ```text
 127.0.0.1 gitlab.local
 ```
 
-| 🌐 Service | 🔗 URL / Port |
+**2️⃣ Start everything:**
+
+```sh
+export GITLAB_ROOT_PASSWORD=<your-password>
+make up
+```
+
+**3️⃣ Wait for GitLab to boot.** The first start takes a few minutes. Check progress with `make logs-gitlab`, and run `make health` to see when it is ready.
+
+**4️⃣ Sign in** at <http://gitlab.local:8929> as `root` with the password you set. 🎉
+
+| 🌐 Service | 🔗 Where |
 | --- | --- |
-| GitLab web / API | <http://gitlab.local:8929> |
-| Container registry | <http://gitlab.local:5050> |
-| Git over SSH | `localhost:2222` |
+| 🦊 GitLab web / API | <http://gitlab.local:8929> |
+| 📦 Container registry | <http://gitlab.local:5050> |
+| 🔐 Git over SSH | `localhost:2222` |
+| 🏃 CI runner | Registered automatically, nothing to configure |
 
 ---
 
