@@ -66,48 +66,63 @@ make up
 Everything runs on a single Docker host. The `make` targets drive Docker Compose, which creates three services on the `gitlab-local-net` bridge network, backed by named volumes.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "lineColor": "#6b7280", "primaryTextColor": "#111827"}, "flowchart": {"curve": "basis"}}}%%
 flowchart LR
-    dev(["👩‍💻 Developer<br/>browser · git · docker"])
-    make["🛠️ Makefile<br/>make up / down / logs ..."]
+    dev(["👩‍💻 <b>Developer</b><br/>browser · git · docker"]):::user
+    make["🛠️ <b>Makefile</b><br/>make up · down · logs"]:::tool
 
-    subgraph host["🖥️ Docker Host"]
+    subgraph host["🖥️ DOCKER HOST"]
         direction LR
-        compose["🐙 Docker Compose<br/>src/docker-compose.yml"]
+        compose["🐙 <b>Docker Compose</b><br/>src/docker-compose.yml"]:::tool
 
-        subgraph net["🌐 Network: gitlab-local-net"]
+        subgraph net["🌐 gitlab-local-net (bridge)"]
             direction LR
-            gitlab["🦊 gitlab<br/>GitLab CE<br/>:8929 web · :5050 registry · :22 ssh"]
-            init["📝 gitlab-runner-init<br/>one-shot registration"]
-            runner["🏃 gitlab-runner<br/>executes CI jobs"]
-            jobs["⚙️ CI job containers"]
+            gitlab["🦊 <b>gitlab</b><br/>GitLab CE<br/>:8929 web · :5050 registry · :22 ssh"]:::gitlab
+            init["📝 <b>gitlab-runner-init</b><br/>one-shot registration"]:::init
+            runner["🏃 <b>gitlab-runner</b><br/>executes CI jobs"]:::runner
+            jobs["⚙️ <b>CI job containers</b>"]:::jobs
         end
 
-        sock[("🔌 /var/run/docker.sock")]
+        sock{{"🔌 /var/run/docker.sock"}}:::sock
 
-        subgraph vols["💾 Named volumes"]
+        subgraph vols["💾 NAMED VOLUMES"]
             direction TB
-            v1[("gitlab_config")]
-            v2[("gitlab_data")]
-            v3[("gitlab_logs")]
-            v4[("runner_bootstrap 🔐")]
-            v5[("runner_config")]
+            v1[("gitlab_config")]:::vol
+            v2[("gitlab_data")]:::vol
+            v3[("gitlab_logs")]:::vol
+            v4[("🔐 runner_bootstrap")]:::secret
+            v5[("runner_config")]:::vol
         end
     end
 
-    dev -- "make ..." --> make --> compose
-    compose -. "creates" .-> net
-    dev -- "HTTP 8929 · Registry 5050 · SSH 2222<br/>(127.0.0.1)" --> gitlab
+    dev ==>|"make ..."| make ==> compose
+    compose -.->|creates| net
+    dev ==>|"HTTP 8929 · Registry 5050 · SSH 2222<br/>(127.0.0.1)"| gitlab
 
     gitlab --- v1 & v2 & v3
-    gitlab -- "seeds bootstrap PAT" --> v4
-    init -- "reads PAT" --> v4
-    init -- "REST API: create runner<br/>writes config.toml" --> gitlab
-    init --> v5
+    gitlab ==>|"🌱 seeds bootstrap PAT"| v4
+    init -->|"🔑 reads PAT"| v4
+    init ==>|"REST API: create runner"| gitlab
+    init -->|"writes config.toml"| v5
     runner --- v5
-    runner -- "polls for jobs" --> gitlab
-    runner -- "spawns" --> sock
-    sock --> jobs
-    jobs -. "clone / push images<br/>via gitlab.local alias" .-> gitlab
+    runner ==>|"📡 polls for jobs"| gitlab
+    runner ==>|"🚀 spawns"| sock
+    sock ==> jobs
+    jobs -.->|"clone / push images<br/>via gitlab.local alias"| gitlab
+
+    classDef user fill:#fde68a,stroke:#d97706,stroke-width:3px,color:#451a03
+    classDef tool fill:#e9d5ff,stroke:#7e22ce,stroke-width:2px,color:#3b0764
+    classDef gitlab fill:#fed7aa,stroke:#ea580c,stroke-width:4px,color:#431407
+    classDef init fill:#bfdbfe,stroke:#2563eb,stroke-width:2px,color:#172554
+    classDef runner fill:#bbf7d0,stroke:#16a34a,stroke-width:3px,color:#052e16
+    classDef jobs fill:#a7f3d0,stroke:#059669,stroke-width:2px,stroke-dasharray:5 3,color:#022c22
+    classDef sock fill:#fecaca,stroke:#dc2626,stroke-width:2px,color:#450a0a
+    classDef vol fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#082f49
+    classDef secret fill:#fef08a,stroke:#ca8a04,stroke-width:3px,color:#422006
+
+    style host fill:#f8fafc,stroke:#334155,stroke-width:3px,color:#0f172a
+    style net fill:#fff7ed,stroke:#fb923c,stroke-width:2px,stroke-dasharray:6 4,color:#7c2d12
+    style vols fill:#f0f9ff,stroke:#38bdf8,stroke-width:2px,stroke-dasharray:6 4,color:#0c4a6e
 ```
 
 ### 🔄 Startup sequence
@@ -115,6 +130,7 @@ flowchart LR
 What happens behind the scenes when you run `make up`:
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#fed7aa", "actorBorder": "#ea580c", "actorTextColor": "#431407", "signalColor": "#374151", "noteBkgColor": "#fef08a", "noteBorderColor": "#ca8a04", "noteTextColor": "#422006", "activationBkgColor": "#bbf7d0", "sequenceNumberColor": "#ffffff"}}}%%
 sequenceDiagram
     autonumber
     actor U as 👩‍💻 You
@@ -124,21 +140,36 @@ sequenceDiagram
     participant I as 📝 runner-init
     participant R as 🏃 gitlab-runner
 
+    rect rgb(237, 233, 254)
+    Note over U,M: 🚀 Launch
     U->>M: make up
     M->>G: docker compose up -d
     Note over G: Container starts
     M->>I: start as soon as the gitlab container starts
+    end
+
+    rect rgb(255, 237, 213)
+    Note over G,B: 🌱 GitLab bootstrap
     Note over G: Omnibus reconfigure runs
     G->>G: ensure_root_user.rb (create or restore root)
     G->>B: seed_token.rb writes limited-scope PAT
+    end
+
+    rect rgb(219, 234, 254)
+    Note over I,G: 🔑 Runner registration
     I->>G: wait for REST API (up to WAIT_SECS)
     I->>B: wait for and read bootstrap PAT
     I->>G: create or reuse instance runner
     I->>R: write config.toml (shared runner_config volume)
     I-->>M: exit 0 (completed successfully)
+    end
+
+    rect rgb(220, 252, 231)
+    Note over R,U: ✅ Ready
     M->>R: start gitlab-runner
     R->>G: poll for CI jobs
     U->>G: open http://gitlab.local:8929 🎉
+    end
 ```
 
 ### 🧩 Components
