@@ -102,9 +102,9 @@ make runner-register
 
 ### Runner scripts (`src/runner/`)
 
-* `runner-init.sh` — Creates or reuses the instance runner through the GitLab REST API
-* `post-reconfigure.sh` — Seeds the bootstrap token into `/bootstrap` after reconfigure
-* `seed_token.rb` — Creates a limited-scope PAT for runner bootstrap inside GitLab
+- `runner-init.sh` — Creates or reuses the instance runner through the GitLab REST API
+- `post-reconfigure.sh` — Seeds the bootstrap token into `/bootstrap` after reconfigure
+- `seed_token.rb` — Creates a limited-scope PAT for runner bootstrap inside GitLab
 
 ---
 
