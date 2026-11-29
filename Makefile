@@ -1,9 +1,10 @@
 # All targets are phony. "all" is the default target (same as `make up`).
-.PHONY: all test health up down logs logs-gitlab logs-runner ps restart build pull clean config status runner-status runner-verify runner-register runner-token runner-shell shell stop start
+.DEFAULT_GOAL := all
+.PHONY: all help reset test health up down logs logs-gitlab logs-runner ps restart build pull clean config status runner-status runner-verify runner-register runner-token runner-shell shell stop start
 
 COMPOSE := docker compose --project-directory src
 
-all: up
+all: up ## Start all services (default target)
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
