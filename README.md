@@ -37,15 +37,23 @@ To set up your project using this template, just follow these simple steps:
    * 📧 Update `[contact email]`
    * 💡 Follow `[coding style guide]`
 
-## 🐳 Running GitLab Locally
+## 🐳 Running GitLab CE with GitLab Runner Locally
 
-This project includes a Docker Compose setup (`src/docker-compose.yml`) for running GitLab CE with an
-auto-configured GitLab Runner locally. Manage it with the Makefile targets below.
+This project provides a Docker Compose setup (`src/docker-compose.yml`) for running GitLab CE with an
+auto-configured GitLab Runner locally. Manage it entirely from the Makefile.
+
+### Prerequisites
+
+* Docker and Docker Compose
+* Add this to `/etc/hosts` on your machine:
+  ```
+  127.0.0.1 gitlab.local
+  ```
 
 ### Makefile targets
 
 | Target | Description |
-| -------- | ------------- |
+|--------|-------------|
 | `make up` | Start GitLab and runner services in the background |
 | `make down` | Stop and remove containers |
 | `make ps` | List running containers |
@@ -67,25 +75,81 @@ auto-configured GitLab Runner locally. Manage it with the Makefile targets below
 | `make stop` | Stop all services |
 | `make start` | Start all services |
 
-GitLab is available at <http://gitlab.local:8929>. Add this to `/etc/hosts` once:
+### Quick start
 
-```
-127.0.0.1 gitlab.local
+```sh
+export GITLAB_ROOT_PASSWORD=<your-password>
+make up
 ```
 
-The container registry is available at <http://gitlab.local:5050>.
+GitLab is available at http://gitlab.local:8929. Log in as `root` with the password you set.
+The container registry is available at http://gitlab.local:5050.
 
 ### Environment variables
 
 | Variable | Default | Description |
-| ---------- | --------- | ------------- |
+|----------|---------|-------------|
 | `GITLAB_ROOT_PASSWORD` | `rootroot` | Root password for GitLab |
 | `GITLAB_EXTERNAL_URL` | `http://gitlab.local:8929` | External URL advertised for web/API |
 | `REGISTRY_EXTERNAL_URL` | `http://gitlab.local:5050` | External URL advertised for the registry |
 | `GITLAB_BIND_ADDR` | `127.0.0.1` | Host interface to publish ports on |
 
-For HTTPS, terminate TLS in a reverse proxy in front of ports 8929/5050 and set the
-`*_EXTERNAL_URL` variables to the `https://` hostnames. GitLab itself listens on plain HTTP.
+Set these in a `src/.env` file (git-ignored) or export them before running `make up`.
+
+### Runner bootstrap
+
+CI jobs run on the `gitlab-local-net` bridge network. The runner registers automatically
+against GitLab using a limited-scope personal access token seeded on first reconfigure.
+To re-seed an expired token without restarting GitLab:
+
+```sh
+make runner-token
+make runner-register
+```
+
+### Runner scripts
+
+The runner bootstrap logic lives in `src/runner/`:
+
+* `runner-init.sh` — Creates or reuses the instance runner through the GitLab REST API
+* `post-reconfigure.sh` — Seeds the bootstrap token into `/bootstrap` after reconfigure
+* `seed_token.rb` — Creates a limited-scope PAT for runner bootstrap inside GitLab
+
+## 🧩 Devcontainer
+
+A VS Code DevContainer is provided in `.devcontainer/`. On creation, `postCreateScript.sh`
+installs Linux aliases for a consistent shell experience.
+
+Recommended VS Code extensions (auto-installed):
+
+* markdownlint, EditorConfig, shell-format, shellcheck, bash debugging tools
+* Docker, Prettier, Code Spell Checker, Error Lens
+
+## 🔍 Pre-commit hooks
+
+A comprehensive `.pre-commit-config.yaml` runs on every commit, including:
+
+* General checks (YAML, JSON, symlinks, secrets, trailing whitespace, etc.)
+* Shell: shfmt, shellcheck, bashate
+* Python: ruff, mypy, flake8, isort, pyupgrade, autopep8
+* Web: ESLint, JSHint, CSSLint, SCSS lint
+* Makefiles: checkmake
+* Terraform: tf-fmt, tf-validate
+* Secrets: gitleaks, talisman
+* Markdown: markdownlint-cli2
+
+Install pre-commit:
+
+```sh
+pre-commit install
+```
+
+## 🔁 GitHub Actions workflows
+
+| Workflow | Trigger | Description |
+|----------|---------|-------------|
+| `.github/workflows/bot-pr.yaml` | `pull_request` | Triggers bot merge via reusable workflow |
+| `.github/workflows/trivy-scan.yaml` | `pull_request`, `push` (master/main) | Trivy container image vulnerability scan |
 
 ## 💬 Contributing
 
