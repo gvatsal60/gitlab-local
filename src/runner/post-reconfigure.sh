@@ -13,27 +13,7 @@ chmod 700 /bootstrap
 echo "Ensuring root user exists..."
 ATTEMPTS=0
 MAX_ATTEMPTS=5
-until gitlab-rails runner -e production "
-    u = User.find_by(username: 'root')
-    if u.nil?
-        email = \"root+\#{Time.now.to_i}@gitlab.local\"
-        u = User.new(username: 'root', name: 'Administrator',
-                    email: email,
-                    password: ENV['GITLAB_ROOT_PASSWORD'],
-                    password_confirmation: ENV['GITLAB_ROOT_PASSWORD'],
-                    admin: true)
-        u.skip_confirmation!
-        u.save!
-        puts 'root user created'
-    else
-        unless u.admin?
-            u.admin = true
-            u.save!
-            puts 'root admin restored'
-        end
-        puts 'root user already exists'
-    end
-"; do
+until gitlab-rails runner /opt/runner/ensure_root_user.rb; do
     ATTEMPTS=$((ATTEMPTS + 1))
     if [ "$ATTEMPTS" -ge "$MAX_ATTEMPTS" ]; then
         echo "ERROR: could not ensure root user after $MAX_ATTEMPTS attempts"
