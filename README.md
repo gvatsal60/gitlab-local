@@ -29,6 +29,26 @@ Add this to `/etc/hosts` on your machine:
 
 ---
 
+## 🔑 Root user
+
+The `root` account is created automatically on the **first** database bootstrap using `GITLAB_ROOT_PASSWORD`. That environment variable only seeds the password during initial DB setup — it does not create or update the user on an existing database.
+
+`src/runner/post-reconfigure.sh` now ensures the `root` user exists on every reconfigure before seeding the runner bootstrap token, so login works even if the database was initialized without a root account.
+
+Default credentials (unless you override `GITLAB_ROOT_PASSWORD`):
+
+- **Username:** `root`
+- **Password:** `Kx9#mP2vL8nQ4wR7`
+
+If login fails on an existing database, recreate the stack so the env var seeds a fresh root account:
+
+```sh
+make clean
+make up
+```
+
+---
+
 ## 📋 Makefile Targets
 
 | Target | Description |
@@ -60,7 +80,7 @@ Add this to `/etc/hosts` on your machine:
 
 | Variable | Default | Description |
 | ---------- | --------- | ------------- |
-| `GITLAB_ROOT_PASSWORD` | `rootroot` | Root password for GitLab |
+| `GITLAB_ROOT_PASSWORD` | `Kx9#mP2vL8nQ4wR7` | Root password for GitLab |
 | `GITLAB_EXTERNAL_URL` | `http://gitlab.local:8929` | External URL advertised for web/API |
 | `REGISTRY_EXTERNAL_URL` | `http://gitlab.local:5050` | External URL advertised for the registry |
 | `GITLAB_BIND_ADDR` | `127.0.0.1` | Host interface to publish ports on |
