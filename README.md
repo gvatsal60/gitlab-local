@@ -6,7 +6,29 @@
 [![GitHub forks](https://img.shields.io/github/forks/gvatsal60/gitlab-local.svg)](https://github.com/gvatsal60/gitlab-local/network/members)
 [![GitHub stars](https://img.shields.io/github/stars/gvatsal60/gitlab-local.svg)](https://github.com/gvatsal60/gitlab-local/stargazers)
 
-Run **GitLab CE** with an **auto-configured GitLab Runner** locally via **Docker Compose**, managed entirely from the **Makefile**.
+> 🚀 **Your own GitLab, on your own machine, in one command.**
+> Run **GitLab CE** with an **auto-configured GitLab Runner** locally via **Docker Compose**, managed entirely from the **Makefile**.
+
+## ✨ Highlights
+
+- ⚡ **One command setup**: `make up` brings up GitLab CE, the runner, and the container registry.
+- 🤖 **Zero-touch runner**: the instance runner registers itself, with no tokens to copy by hand.
+- 📦 **Built-in container registry** on port `5050`.
+- 🔐 **Secure defaults**: ports bind to `127.0.0.1`, and the runner bootstrap token is limited-scope and kept in a private volume.
+- 🧰 **Makefile-driven**: logs, health checks, shells, and runner management are one `make` away.
+- 💾 **Persistent data**: named Docker volumes keep your config, repos, and logs across restarts.
+
+## 📑 Table of Contents
+
+- [🐳 Quick Start](#-quick-start)
+- [🏗️ Architecture](#️-architecture)
+- [🔑 Root user](#-root-user)
+- [📋 Makefile Targets](#-makefile-targets)
+- [⚙️ Environment Variables](#️-environment-variables)
+- [🏃‍♂️ Runner Bootstrap](#️-runner-bootstrap)
+- [🔁 GitHub Actions Workflows](#-github-actions-workflows)
+- [💬 Contributing](#-contributing)
+- [🛡️ License](#️-license)
 
 ---
 
@@ -26,6 +48,105 @@ Add this to `/etc/hosts` on your machine:
 ```text
 127.0.0.1 gitlab.local
 ```
+
+| 🌐 Service | 🔗 URL / Port |
+| --- | --- |
+| GitLab web / API | <http://gitlab.local:8929> |
+| Container registry | <http://gitlab.local:5050> |
+| Git over SSH | `localhost:2222` |
+
+---
+
+## 🏗️ Architecture
+
+### 🗺️ High-level view
+
+Everything runs on a single Docker host. The `make` targets drive Docker Compose, which creates three services on the `gitlab-local-net` bridge network, backed by named volumes.
+
+```mermaid
+flowchart LR
+    dev(["👩‍💻 Developer<br/>browser · git · docker"])
+    make["🛠️ Makefile<br/>make up / down / logs ..."]
+
+    subgraph host["🖥️ Docker Host"]
+        direction LR
+        compose["🐙 Docker Compose<br/>src/docker-compose.yml"]
+
+        subgraph net["🌐 Network: gitlab-local-net"]
+            direction LR
+            gitlab["🦊 gitlab<br/>GitLab CE<br/>:8929 web · :5050 registry · :22 ssh"]
+            init["📝 gitlab-runner-init<br/>one-shot registration"]
+            runner["🏃 gitlab-runner<br/>executes CI jobs"]
+            jobs["⚙️ CI job containers"]
+        end
+
+        sock[("🔌 /var/run/docker.sock")]
+
+        subgraph vols["💾 Named volumes"]
+            direction TB
+            v1[("gitlab_config")]
+            v2[("gitlab_data")]
+            v3[("gitlab_logs")]
+            v4[("runner_bootstrap 🔐")]
+            v5[("runner_config")]
+        end
+    end
+
+    dev -- "make ..." --> make --> compose
+    compose -. "creates" .-> net
+    dev -- "HTTP 8929 · Registry 5050 · SSH 2222<br/>(127.0.0.1)" --> gitlab
+
+    gitlab --- v1 & v2 & v3
+    gitlab -- "seeds bootstrap PAT" --> v4
+    init -- "reads PAT" --> v4
+    init -- "REST API: create runner<br/>writes config.toml" --> gitlab
+    init --> v5
+    runner --- v5
+    runner -- "polls for jobs" --> gitlab
+    runner -- "spawns" --> sock
+    sock --> jobs
+    jobs -. "clone / push images<br/>via gitlab.local alias" .-> gitlab
+```
+
+### 🔄 Startup sequence
+
+What happens behind the scenes when you run `make up`:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 👩‍💻 You
+    participant M as 🛠️ make
+    participant G as 🦊 gitlab
+    participant B as 🔐 runner_bootstrap
+    participant I as 📝 runner-init
+    participant R as 🏃 gitlab-runner
+
+    U->>M: make up
+    M->>G: docker compose up -d
+    Note over G: Omnibus reconfigure runs
+    G->>G: ensure_root_user.rb (create or restore root)
+    G->>B: seed_token.rb writes limited-scope PAT
+    M->>I: start with GitLab
+    I->>G: wait for REST API (up to WAIT_SECS)
+    I->>B: read bootstrap PAT
+    I->>G: create or reuse instance runner
+    I->>R: write config.toml (shared runner_config volume)
+    I-->>M: exit 0 (completed successfully)
+    M->>R: start gitlab-runner
+    R->>G: poll for CI jobs
+    U->>G: open http://gitlab.local:8929 🎉
+```
+
+### 🧩 Components
+
+| Component | Image | Role |
+| --- | --- | --- |
+| 🦊 `gitlab` | `gitlab/gitlab-ce` | GitLab web, API, SSH, and container registry |
+| 📝 `gitlab-runner-init` | `gitlab/gitlab-runner` | One-shot job that registers the instance runner and writes its config |
+| 🏃 `gitlab-runner` | `gitlab/gitlab-runner` | Long-running runner that launches CI jobs as Docker containers |
+
+> ⚠️ **Security note:** CI jobs run on the `gitlab-local-net` bridge network (not the host network), but they can still reach services on the Docker host's bridge gateway. The runner also mounts the Docker socket. Do not run untrusted projects here without host firewall rules.
 
 ---
 
