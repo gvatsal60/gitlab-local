@@ -26,7 +26,6 @@
 - [📋 Makefile Targets](#-makefile-targets)
 - [⚙️ Environment Variables](#️-environment-variables)
 - [🏃‍♂️ Runner Bootstrap](#️-runner-bootstrap)
-- [🔁 GitHub Actions Workflows](#-github-actions-workflows)
 - [💬 Contributing](#-contributing)
 - [🛡️ License](#️-license)
 
@@ -228,15 +227,6 @@ make runner-register
 - `post-reconfigure.sh` — Ensures root user exists, then seeds the bootstrap token into `/bootstrap` after reconfigure
 - `seed_token.rb` — Creates a limited-scope PAT for runner bootstrap inside GitLab
 - `ensure_root_user.rb` — Creates the root administrator (or restores admin status) with a unique email
-
----
-
-## 🔁 GitHub Actions Workflows
-
-| Workflow                            | Trigger                                        | Description                                            |
-|-------------------------------------|------------------------------------------------|--------------------------------------------------------|
-| `.github/workflows/bot-pr.yaml`     | `pull_request`, `push` (master/main)           | Triggers bot merge via reusable workflow               |
-| `.github/workflows/trivy-scan.yaml` | `pull_request`, `push` (master/main)           | Trivy container image vulnerability scan               |
 
 ---
 
