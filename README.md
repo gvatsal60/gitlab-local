@@ -123,12 +123,13 @@ sequenceDiagram
 
     U->>M: make up
     M->>G: docker compose up -d
+    Note over G: Container starts
+    M->>I: start as soon as the gitlab container starts
     Note over G: Omnibus reconfigure runs
     G->>G: ensure_root_user.rb (create or restore root)
     G->>B: seed_token.rb writes limited-scope PAT
-    M->>I: start with GitLab
     I->>G: wait for REST API (up to WAIT_SECS)
-    I->>B: read bootstrap PAT
+    I->>B: wait for and read bootstrap PAT
     I->>G: create or reuse instance runner
     I->>R: write config.toml (shared runner_config volume)
     I-->>M: exit 0 (completed successfully)
