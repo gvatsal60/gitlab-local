@@ -32,6 +32,8 @@ restart:
 
 # Services use prebuilt images, so "build" refreshes them.
 build: pull
+
+pull:
 	@$(COMPOSE) pull
 
 clean:
