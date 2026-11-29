@@ -23,7 +23,7 @@ make up
 
 Add this to `/etc/hosts` on your machine:
 
-```
+```text
 127.0.0.1 gitlab.local
 ```
 
@@ -90,10 +90,10 @@ make runner-register
 
 ## 🔁 GitHub Actions Workflows
 
-| Workflow | Trigger | Description |
-|----------|---------|-------------|
-| `.github/workflows/bot-pr.yaml` | `pull_request` | Triggers bot merge via reusable workflow |
-| `.github/workflows/trivy-scan.yaml` | `pull_request`, `push` (master/main) | Trivy container image vulnerability scan |
+| Workflow                            | Trigger                                        | Description                                            |
+|-------------------------------------|------------------------------------------------|--------------------------------------------------------|
+| `.github/workflows/bot-pr.yaml`     | `pull_request`, `push` (master/main)           | Triggers bot merge via reusable workflow               |
+| `.github/workflows/trivy-scan.yaml` | `pull_request`, `push` (master/main)           | Trivy container image vulnerability scan               |
 
 ---
 
@@ -109,6 +109,4 @@ This project is licensed under the **Apache License 2.0** — see the [LICENSE](
 
 ---
 
-<div align="center">
-  <b>Made with ❤️ by <a href="https://github.com/gvatsal60">gvatsal60</a></b>
-</div>
+Made with ❤️ by [gvatsal60](https://github.com/gvatsal60)
