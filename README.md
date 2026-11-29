@@ -20,8 +20,8 @@ export GITLAB_ROOT_PASSWORD=<your-password>
 make up
 ```
 
-GitLab is available at http://gitlab.local:8929. Log in as `root` with the password you set.
-The container registry is available at http://gitlab.local:5050.
+GitLab is available at <http://gitlab.local:8929>. Log in as `root` with the password you set.
+The container registry is available at <http://gitlab.local:5050>.
 
 Add this to `/etc/hosts` on your machine:
 
@@ -32,7 +32,7 @@ Add this to `/etc/hosts` on your machine:
 ### Makefile targets
 
 | Target | Description |
-|--------|-------------|
+| -------- | ------------- |
 | `make up` | Start GitLab and runner services in the background |
 | `make down` | Stop and remove containers |
 | `make ps` | List running containers |
@@ -57,7 +57,7 @@ Add this to `/etc/hosts` on your machine:
 ### Environment variables
 
 | Variable | Default | Description |
-|----------|---------|-------------|
+| ---------- | --------- | ------------- |
 | `GITLAB_ROOT_PASSWORD` | `rootroot` | Root password for GitLab |
 | `GITLAB_EXTERNAL_URL` | `http://gitlab.local:8929` | External URL advertised for web/API |
 | `REGISTRY_EXTERNAL_URL` | `http://gitlab.local:5050` | External URL advertised for the registry |
